@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atracción de Talento · Vacantes Externas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1E1B2E;
+    --ink-soft:#5B5670;
+    --bg:#F6F5FA;
+    --card:#FFFFFF;
+    --line:#E9E6F2;
+    --primary:#4B2E83;
+    --primary-deep:#2D1B4E;
+    --accent:#7C5CFC;
+    --accent-soft:#EFEAFD;
+    --good:#15803D;
+    --good-bg:#E7F6EC;
+    --warn:#B45309;
+    --warn-bg:#FDF1E1;
+    --bad:#B91C1C;
+    --bad-bg:#FBEAEA;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Outfit',sans-serif;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(120deg,var(--primary-deep) 0%,var(--primary) 100%);
+    color:#fff;
+    padding:22px 36px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand .mark{
+    width:42px;height:42px;border-radius:11px;
+    background:rgba(255,255,255,0.14);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  .brand h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px;}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,0.72);}
+  .status{
+    display:flex;align-items:center;gap:10px;
+    font-size:12.5px;color:rgba(255,255,255,0.85);
+  }
+  .pulse{
+    width:8px;height:8px;border-radius:50%;background:#4ADE80;
+    box-shadow:0 0 0 0 rgba(74,222,128,.7);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(74,222,128,.55);}
+    70%{box-shadow:0 0 0 7px rgba(74,222,128,0);}
+    100%{box-shadow:0 0 0 0 rgba(74,222,128,0);}
+  }
+  .refresh-btn{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.25);
+    color:#fff;border-radius:8px;padding:7px 12px;
+    font-size:12.5px;cursor:pointer;font-family:'Inter';
+    display:flex;align-items:center;gap:6px;
+    transition:background .15s;
+  }
+  .refresh-btn:hover{background:rgba(255,255,255,0.22);}
+  .refresh-btn svg{width:13px;height:13px;}
+  .refresh-btn.spinning svg{animation:spin 0.9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- FILTER BAR ---------- */
+  .filterbar{
+    background:#fff;border-bottom:1px solid var(--line);
+    padding:16px 36px;
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    position:sticky;top:0;z-index:30;
+  }
+  .filterbar .label{
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-soft);font-weight:600;margin-right:4px;
+  }
+  .pills{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    padding:7px 14px;border-radius:999px;font-size:13px;font-weight:500;
+    cursor:pointer;transition:all .15s;white-space:nowrap;
+  }
+  .pill:hover{border-color:var(--accent);color:var(--primary);}
+  .pill.active{
+    background:var(--primary);border-color:var(--primary);color:#fff;
+    box-shadow:0 3px 10px rgba(75,46,131,.25);
+  }
+  .sep{width:1px;height:26px;background:var(--line);}
+  select.subfilter{
+    border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+    font-size:13px;font-family:'Inter';color:var(--ink);background:#fff;
+  }
+
+  main{padding:28px 36px 60px;max-width:1400px;margin:0 auto;}
+
+  .section-title{
+    font-size:13px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--ink-soft);font-weight:600;margin:30px 0 14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section-title::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  /* ---------- KPI GRID (morphs by plaza selection) ---------- */
+  .kpi-grid{display:grid;gap:16px;transition:all .25s;}
+  .kpi-grid.mode-all{grid-template-columns:repeat(6,1fr);}
+  .kpi-grid.mode-plaza{grid-template-columns: 1.4fr repeat(4,1fr);}
+
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;position:relative;overflow:hidden;
+  }
+  .kpi .top-row{display:flex;justify-content:space-between;align-items:flex-start;}
+  .kpi .ico{
+    width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--primary);flex-shrink:0;
+  }
+  .kpi .ico svg{width:15px;height:15px;}
+  .kpi .lbl{font-size:12px;color:var(--ink-soft);font-weight:500;margin-top:12px;}
+  .kpi .val{font-family:'Outfit';font-size:28px;font-weight:700;margin-top:2px;line-height:1.1;}
+  .kpi .sub{font-size:11.5px;color:var(--ink-soft);margin-top:6px;display:flex;align-items:center;gap:5px;}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;}
+  .tag.good{background:var(--good-bg);color:var(--good);}
+  .tag.bad{background:var(--bad-bg);color:var(--bad);}
+  .tag.warn{background:var(--warn-bg);color:var(--warn);}
+
+  .kpi.hero{
+    background:linear-gradient(135deg,var(--primary-deep),var(--primary));
+    color:#fff;grid-row: span 1;
+  }
+  .kpi.hero .ico{background:rgba(255,255,255,.16);color:#fff;}
+  .kpi.hero .lbl{color:rgba(255,255,255,.75);}
+  .kpi.hero .val{font-size:38px;}
+  .kpi.hero .sub{color:rgba(255,255,255,.8);}
+  .kpi.hero .bigplaza{
+    position:absolute;right:-10px;bottom:-18px;font-size:78px;font-weight:800;
+    color:rgba(255,255,255,.07);font-family:'Outfit';letter-spacing:-2px;
+  }
+
+  /* ---------- ANALYSIS GRID ---------- */
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+  }
+  .panel h3{font-size:14.5px;margin:0 0 2px;font-weight:600;}
+  .panel .hint{font-size:11.5px;color:var(--ink-soft);margin-bottom:14px;}
+  .panel canvas{max-height:260px;}
+
+  .rank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1EFF7;font-size:13px;}
+  .rank-row:last-child{border-bottom:none;}
+  .rank-row .name{flex:1;color:var(--ink);font-weight:500;}
+  .rank-row .bar-bg{flex:1.4;height:7px;border-radius:5px;background:#F0EEF8;overflow:hidden;}
+  .rank-row .bar-fill{height:100%;border-radius:5px;background:var(--accent);}
+  .rank-row .count{font-family:var(--mono);font-size:12px;color:var(--ink-soft);width:30px;text-align:right;}
+
+  table.detail{width:100%;border-collapse:collapse;font-size:12.8px;}
+  table.detail th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);font-weight:600;padding:10px 12px;border-bottom:2px solid var(--line);
+    position:sticky;top:0;background:#fff;
+  }
+  table.detail td{padding:10px 12px;border-bottom:1px solid #F1EFF7;color:var(--ink);}
+  table.detail tr:hover td{background:#FBFAFE;}
+  .status-chip{padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:600;display:inline-block;}
+  .status-chip.completado{background:var(--good-bg);color:var(--good);}
+  .status-chip.cancelada{background:var(--bad-bg);color:var(--bad);}
+  .status-chip.proceso{background:var(--warn-bg);color:var(--warn);}
+  .status-chip.otro{background:#EFEAFD;color:var(--primary);}
+  .table-wrap{max-height:420px;overflow:auto;border-radius:10px;border:1px solid var(--line);}
+  .table-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .table-meta input{
+    border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;
+    font-family:'Inter';width:230px;
+  }
+
+  footer{
+    text-align:center;padding:26px;font-size:11.5px;color:var(--ink-soft);
+  }
+
+  .banner{
+    background:var(--warn-bg);color:var(--warn);border:1px solid #F3DCB3;
+    border-radius:10px;padding:10px 16px;font-size:12.5px;margin-bottom:18px;
+    display:none;align-items:center;gap:8px;
+  }
+  .banner.show{display:flex;}
+
+  @media (max-width:1100px){
+    .kpi-grid.mode-all{grid-template-columns:repeat(3,1fr);}
+    .kpi-grid.mode-plaza{grid-template-columns:repeat(2,1fr);}
+    .grid2,.grid3{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">AT</div>
+    <div>
+      <h1>Atracción de Talento</h1>
+      <p>Vacantes Externas · Grupo Smart</p>
+    </div>
+  </div>
+  <div class="status">
+    <span class="pulse"></span>
+    <span id="liveLabel">En vivo</span>
+    <span style="opacity:.5">·</span>
+    <span id="lastUpdate">cargando…</span>
+    <button class="refresh-btn" id="refreshBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+      Actualizar
+    </button>
+  </div>
+</header>
+
+<div class="filterbar">
+  <span class="label">Plaza</span>
+  <div class="pills" id="plazaPills"></div>
+  <div class="sep"></div>
+  <span class="label">Causa</span>
+  <select class="subfilter" id="causaFilter"><option value="">Todas</option></select>
+</div>
+
+<main>
+  <div class="banner" id="banner">⚠ No se pudo conectar con la hoja en vivo. Mostrando el último respaldo guardado.</div>
+
+  <div class="section-title">Indicadores</div>
+  <div class="kpi-grid mode-all" id="kpiGrid"></div>
+
+  <div class="section-title">Análisis</div>
+  <div class="grid2" style="margin-bottom:18px;">
+    <div class="panel">
+      <h3 id="trendTitle">Tendencia mensual de cierre</h3>
+      <div class="hint">Vacantes completadas por mes</div>
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="panel">
+      <h3>Estado</h3>
+      <div class="hint">Distribución actual</div>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:18px;">
+    <div class="panel">
+      <h3 id="rankTitle">Vacantes por plaza</h3>
+      <div class="hint" id="rankHint">Volumen de requisiciones</div>
+      <div id="rankList"></div>
+    </div>
+    <div class="panel">
+      <h3>Causa de ingreso</h3>
+      <div class="hint">Motivos de requisición</div>
+      <canvas id="causaChart"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Detalle de requisiciones</div>
+  <div class="panel">
+    <div class="table-meta">
+      <span class="hint" id="tableCount" style="margin:0;">0 registros</span>
+      <input id="tableSearch" placeholder="Buscar puesto, candidato, departamento…">
+    </div>
+    <div class="table-wrap">
+      <table class="detail">
+        <thead>
+          <tr><th>Puesto</th><th>Departamento</th><th>Plaza</th><th>Candidato</th><th>Estado</th><th>Causa</th><th>Apertura</th><th>Cierre</th><th>Días</th></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Fuente: hoja de captura de Atracción de Talento · Actualización automática cada 60s</footer>
+</main>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS0Poluzf31hZ3fyO9xHz4Y1KUHX9J00wzibQoGNBYMZvl2paspDcC1SsLE2pDRY6DyN7weJoA7vNwa/pub?output=csv";
+let RAW = [];
+let state = { plaza: "TODAS", causa: "" };
+let charts = {};
+
+/* ---------- CSV PARSER ---------- */
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i], n = text[i+1];
+    if(inQuotes){
+      if(c === '"' && n === '"'){ field+='"'; i++; }
+      else if(c === '"'){ inQuotes = false; }
+      else field += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ row.push(field); field=''; }
+      else if(c === '\r'){ /* skip */ }
+      else if(c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else field += c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  const headers = rows.shift().map(h=>h.trim());
+  return rows.filter(r=>r.length>1 && r.some(v=>v && v.trim()!='')).map(r=>{
+    const o = {};
+    headers.forEach((h,idx)=> o[h] = (r[idx]||'').trim());
+    return o;
+  });
+}
+
+function parseDate(s){
+  if(!s) return null;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(!m) return null;
+  return new Date(+m[3], +m[2]-1, +m[1]);
+}
+
+function normEstado(e){
+  e = (e||'').toLowerCase();
+  if(e.includes('complet')) return 'Completado';
+  if(e.includes('cancel')) return 'Vacante Cancelada';
+  if(e.includes('proceso') || e.includes('curso')) return 'En Proceso';
+  if(e.includes('disponible')) return 'Plantilla no disponible';
+  if(!e) return 'Sin estado';
+  return 'En Proceso'; // catch stray entries (data-entry noise) as in-process
+}
+function normCausa(c){
+  c = (c||'').trim();
+  if(!c) return 'Sin especificar';
+  const low = c.toLowerCase();
+  if(low.includes('increment')) return 'Incremento de Plantilla';
+  if(low === 'rc' || low.includes('recisión') || low.includes('recision')) return 'Recisión de Contrato';
+  if(low.includes('renuncia')) return 'Renuncia Voluntaria';
+  if(low.includes('movimiento')) return 'Movimiento Interno';
+  if(low.includes('temporal')) return 'Vacante Temporal';
+  if(low.includes('creacion') || low.includes('creación')) return 'Nueva Creación';
+  if(low.includes('incapacidad')) return 'Incapacidad';
+  if(low.includes('pendiente')) return 'Pendiente';
+  return c;
+}
+
+function statusClass(e){
+  if(e==='Completado') return 'completado';
+  if(e==='Vacante Cancelada') return 'cancelada';
+  if(e==='En Proceso') return 'proceso';
+  return 'otro';
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+/* ---------- DATA LOAD ---------- */
+async function loadData(showSpin){
+  const btn = document.getElementById('refreshBtn');
+  if(showSpin) btn.classList.add('spinning');
+  try{
+    const res = await fetch(CSV_URL, {cache:'no-store'});
+    if(!res.ok) throw new Error('bad status');
+    const text = await res.text();
+    const parsed = parseCSV(text);
+    if(parsed.length){
+      RAW = parsed;
+      document.getElementById('banner').classList.remove('show');
+    }
+  }catch(err){
+    if(!RAW.length){
+      try{
+        const fb = await fetch('fallback.json');
+        RAW = await fb.json();
+      }catch(e2){}
+    }
+    document.getElementById('banner').classList.add('show');
+  }
+  document.getElementById('lastUpdate').textContent = 'actualizado ' + new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  if(showSpin) setTimeout(()=>btn.classList.remove('spinning'),500);
+  buildFilters();
+  render();
+}
+
+function buildFilters(){
+  const plazas = Array.from(new Set(RAW.map(r=>r.PLAZA).filter(Boolean))).sort();
+  const wrap = document.getElementById('plazaPills');
+  if(wrap.dataset.built !== String(plazas.length)){
+    wrap.innerHTML = '';
+    const allPill = document.createElement('div');
+    allPill.className = 'pill active';
+    allPill.textContent = 'Todas las plazas';
+    allPill.onclick = ()=>{ state.plaza='TODAS'; refreshPills(); render(); };
+    wrap.appendChild(allPill);
+    plazas.forEach(p=>{
+      const el = document.createElement('div');
+      el.className = 'pill';
+      el.textContent = p;
+      el.onclick = ()=>{ state.plaza=p; refreshPills(); render(); };
+      wrap.appendChild(el);
+    });
+    wrap.dataset.built = String(plazas.length);
+  }
+  const causaSel = document.getElementById('causaFilter');
+  const causas = Array.from(new Set(RAW.map(r=>normCausa(r.Causa)))).sort();
+  if(causaSel.dataset.built !== String(causas.length)){
+    causaSel.innerHTML = '<option value="">Todas</option>' + causas.map(c=>`<option value="${c}">${c}</option>`).join('');
+    causaSel.dataset.built = String(causas.length);
+    causaSel.onchange = ()=>{ state.causa = causaSel.value; render(); };
+  }
+}
+function refreshPills(){
+  document.querySelectorAll('#plazaPills .pill').forEach(p=>{
+    p.classList.toggle('active',
+      (p.textContent==='Todas las plazas' && state.plaza==='TODAS') ||
+      (p.textContent===state.plaza)
+    );
+  });
+}
+
+document.getElementById('tableSearch').addEventListener('input', render);
+document.getElementById('refreshBtn').addEventListener('click', ()=>loadData(true));
+
+/* ---------- RENDER ---------- */
+function getFiltered(){
+  return RAW.filter(r=>{
+    if(state.plaza!=='TODAS' && r.PLAZA !== state.plaza) return false;
+    if(state.causa && normCausa(r.Causa) !== state.causa) return false;
+    return true;
+  });
+}
+
+function icon(name){
+  const icons = {
+    total:'<path d="M9 17V7m6 10V11M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2h-4l-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
+    check:'<path d="M20 6L9 17l-5-5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    x:'<path d="M18 6L6 18M6 6l12 12"/>',
+    trend:'<path d="M3 17l6-6 4 4 8-8"/>',
+    pct:'<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M19 5L5 19"/>',
+    pin:'<path d="M12 21s7-7.2 7-12a7 7 0 10-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'
+  };
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]||''}</svg>`;
+}
+
+function render(){
+  const data = getFiltered();
+  const grid = document.getElementById('kpiGrid');
+
+  const total = data.length;
+  const completadas = data.filter(r=>normEstado(r.Estado)==='Completado');
+  const canceladas = data.filter(r=>normEstado(r.Estado)==='Vacante Cancelada');
+  const enProceso = data.filter(r=>normEstado(r.Estado)==='En Proceso');
+  const leadTimes = completadas.map(r=>parseFloat(r['Días transcurridos'])).filter(n=>!isNaN(n));
+  const avgLead = leadTimes.length ? (leadTimes.reduce((a,b)=>a+b,0)/leadTimes.length) : 0;
+  const efectividad = total ? Math.round((completadas.length/total)*100) : 0;
+
+  if(state.plaza==='TODAS'){
+    grid.className = 'kpi-grid mode-all';
+    grid.innerHTML = `
+      ${kpiCard('total','Total de vacantes',total,'')}
+      ${kpiCard('check','Completadas',completadas.length, total? Math.round(completadas.length/total*100)+'% del total':'', 'good')}
+      ${kpiCard('clock','En proceso',enProceso.length,'', enProceso.length? 'warn':'good')}
+      ${kpiCard('x','Canceladas',canceladas.length, total? Math.round(canceladas.length/total*100)+'% del total':'', canceladas.length? 'bad':'good')}
+      ${kpiCard('trend','Lead time promedio', avgLead?avgLead.toFixed(1):'—', avgLead?'días para cubrir':'')}
+      ${kpiCard('pct','Tasa de efectividad', efectividad+'%', completadas.length+' de '+total, efectividad>=70?'good':efectividad>=40?'warn':'bad')}
+    `;
+  } else {
+    grid.className = 'kpi-grid mode-plaza';
+    const plazaShort = state.plaza.slice(0,3).toUpperCase();
+    grid.innerHTML = `
+      <div class="kpi hero">
+        <div class="bigplaza">${plazaShort}</div>
+        <div class="top-row"><div class="ico">${icon('pin')}</div></div>
+        <div class="lbl">Vacantes en ${state.plaza}</div>
+        <div class="val">${total}</div>
+        <div class="sub">${efectividad}% de efectividad de cierre</div>
+      </div>
+      ${kpiCard('check','Completadas',completadas.length, total? Math.round(completadas.length/total*100)+'%':'', 'good')}
+      ${kpiCard('clock','En proceso',enProceso.length,'', enProceso.length? 'warn':'good')}
+      ${kpiCard('x','Canceladas',canceladas.length,'', canceladas.length? 'bad':'good')}
+      ${kpiCard('trend','Lead time promedio', avgLead?avgLead.toFixed(1)+' días':'—','')}
+    `;
+  }
+
+  renderTrend(data);
+  renderStatus(data);
+  renderRank(data);
+  renderCausa(data);
+  renderTable(data);
+}
+
+function kpiCard(ic,label,val,sub,tagType){
+  return `<div class="kpi">
+    <div class="top-row"><div class="ico">${icon(ic)}</div>${tagType?`<span class="tag ${tagType}">●</span>`:''}</div>
+    <div class="lbl">${label}</div>
+    <div class="val">${val}</div>
+    ${sub?`<div class="sub">${sub}</div>`:''}
+  </div>`;
+}
+
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function renderTrend(data){
+  document.getElementById('trendTitle').textContent = state.plaza==='TODAS' ? 'Tendencia mensual de cierre' : `Tendencia · ${state.plaza}`;
+  const byMonth = {};
+  data.filter(r=>normEstado(r.Estado)==='Completado').forEach(r=>{
+    const d = parseDate(r['Fecha de Cierre']);
+    if(!d) return;
+    const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    byMonth[key] = (byMonth[key]||0)+1;
+  });
+  const keys = Object.keys(byMonth).sort();
+  const labels = keys.map(k=>{
+    const [y,m] = k.split('-');
+    return new Date(+y,+m-1,1).toLocaleDateString('es-MX',{month:'short',year:'2-digit'});
+  });
+  destroyChart('trend');
+  const ctx = document.getElementById('trendChart');
+  charts['trend'] = new Chart(ctx,{
+    type:'line',
+    data:{labels, datasets:[{
+      data: keys.map(k=>byMonth[k]),
+      borderColor:'#7C5CFC', backgroundColor:'rgba(124,92,252,0.12)',
+      fill:true, tension:.35, pointRadius:4, pointBackgroundColor:'#4B2E83', borderWidth:2.5
+    }]},
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{ y:{beginAtZero:true, ticks:{precision:0}, grid:{color:'#F1EFF7'}}, x:{grid:{display:false}} },
+      maintainAspectRatio:true
+    }
+  });
+}
+
+function renderStatus(data){
+  const groups = {};
+  data.forEach(r=>{ const e = normEstado(r.Estado); groups[e]=(groups[e]||0)+1; });
+  const colorMap = {'Completado':'#15803D','Vacante Cancelada':'#B91C1C','En Proceso':'#B45309','Plantilla no disponible':'#7C5CFC','Sin estado':'#9CA3AF'};
+  const labels = Object.keys(groups);
+  destroyChart('status');
+  charts['status'] = new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{labels, datasets:[{data:labels.map(l=>groups[l]), backgroundColor:labels.map(l=>colorMap[l]||'#C9C2E8'), borderWidth:0}]},
+    options:{cutout:'68%', plugins:{legend:{position:'bottom', labels:{boxWidth:10,font:{size:11.5}}}}}
+  });
+}
+
+function renderRank(data){
+  let groups, title, hint;
+  if(state.plaza==='TODAS'){
+    title='Vacantes por plaza'; hint='Volumen de requisiciones';
+    groups = {};
+    data.forEach(r=>{ if(r.PLAZA) groups[r.PLAZA]=(groups[r.PLAZA]||0)+1; });
+  } else {
+    title='Departamentos en '+state.plaza; hint='Volumen de requisiciones por departamento';
+    groups = {};
+    data.forEach(r=>{ const d=r.Departamento||'Sin departamento'; groups[d]=(groups[d]||0)+1; });
+  }
+  document.getElementById('rankTitle').textContent = title;
+  document.getElementById('rankHint').textContent = hint;
+  const entries = Object.entries(groups).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max = entries.length? entries[0][1] : 1;
+  document.getElementById('rankList').innerHTML = entries.map(([name,count])=>`
+    <div class="rank-row">
+      <div class="name">${name}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(count/max*100)}%"></div></div>
+      <div class="count">${count}</div>
+    </div>
+  `).join('') || '<div class="hint">Sin datos para este filtro.</div>';
+}
+
+function renderCausa(data){
+  const groups = {};
+  data.forEach(r=>{ const c = normCausa(r.Causa); groups[c]=(groups[c]||0)+1; });
+  const entries = Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+  destroyChart('causa');
+  const palette = ['#4B2E83','#7C5CFC','#A78BFA','#C4B5FD','#15803D','#B45309','#B91C1C','#9CA3AF'];
+  charts['causa'] = new Chart(document.getElementById('causaChart'),{
+    type:'bar',
+    data:{labels:entries.map(e=>e[0]), datasets:[{data:entries.map(e=>e[1]), backgroundColor: entries.map((e,i)=>palette[i%palette.length]), borderRadius:6, maxBarThickness:26}]},
+    options:{
+      indexAxis:'y',
+      plugins:{legend:{display:false}},
+      scales:{ x:{beginAtZero:true, ticks:{precision:0}, grid:{color:'#F1EFF7'}}, y:{grid:{display:false}} }
+    }
+  });
+}
+
+function renderTable(data){
+  const q = document.getElementById('tableSearch').value.toLowerCase();
+  let rows = data;
+  if(q){
+    rows = rows.filter(r=> [r.Puesto,r.Departamento,r.Candidato,r.PLAZA].join(' ').toLowerCase().includes(q));
+  }
+  document.getElementById('tableCount').textContent = rows.length + ' registros';
+  document.getElementById('tableBody').innerHTML = rows.slice(0,300).map(r=>{
+    const est = normEstado(r.Estado);
+    return `<tr>
+      <td>${r.Puesto||'—'}</td>
+      <td>${r.Departamento||'—'}</td>
+      <td>${r.PLAZA||'—'}</td>
+      <td>${r.Candidato||'—'}</td>
+      <td><span class="status-chip ${statusClass(est)}">${est}</span></td>
+      <td>${normCausa(r.Causa)}</td>
+      <td>${r['Fecha de inicio']||'—'}</td>
+      <td>${r['Fecha de Cierre']||'—'}</td>
+      <td>${r['Días transcurridos']||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- INIT ---------- */
+loadData(false);
+setInterval(()=>loadData(false), 60000);
+</script>
+</body>
+</html>
